@@ -283,11 +283,13 @@ function updateContinueState() {
 
 async function showForm() {
   selectedName = document.getElementById("crew-name").value;
-  const myRoles = new Set(crewRoster.filter(c => c.name === selectedName).map(c => c.role));
+  // Role cells are typed by hand on two tabs, so match them case- and space-insensitively.
+  const roleKey = r => (r || "").trim().toLowerCase();
+  const myRoles = new Set(crewRoster.filter(c => c.name === selectedName).map(c => roleKey(c.role)));
 
   const today = todayIso();
   const mySlots = eventRows.filter(r =>
-    r.date >= today && r.status !== "Cancelled" && myRoles.has(r.role)
+    r.date >= today && r.status !== "Cancelled" && myRoles.has(roleKey(r.role))
   );
 
   const existing = await fetchExistingAvailability(selectedName);
